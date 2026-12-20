@@ -1,0 +1,75 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-evidence}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evidence}
+      POSTGRES_DB: ${POSTGRES_DB:-evidence_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-evidence} -d ${POSTGRES_DB:-evidence_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  node:
+    build:
+      context: ./contracts
+    ports:
+      - "8545:8545"
+    volumes:
+      - chain_deployments:/app/deployments
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8545',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',method:'eth_blockNumber',params:[],id:1})}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - .env
+    environment:
+      FLASK_HOST: 0.0.0.0
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql+psycopg://evidence:evidence@db:5432/evidence_db}
+      CHAIN_RPC_URL: http://node:8545
+      LOCAL_STORAGE_PATH: /app/storage
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./storage:/app/storage
+      - chain_deployments:/app/contracts_deployments:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      node:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://127.0.0.1:5000/api/v1}
+        VITE_DEMO_MODE: ${VITE_DEMO_MODE:-true}
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  ipfs:
+    image: ipfs/kubo:v0.32.1
+    profiles: ["ipfs"]
+    ports:
+      - "5001:5001"
+      - "8080:8080"
+    volumes:
+      - ipfs_data:/data/ipfs
+
+volumes:
+  pgdata:
+  chain_deployments:
+  ipfs_data:

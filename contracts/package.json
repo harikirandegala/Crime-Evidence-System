@@ -1,0 +1,23 @@
+{
+  "name": "crime-evidence-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solidity smart contracts for Blockchain-Based Crime Evidence Management System",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "coverage": "hardhat coverage",
+    "lint": "solhint \"contracts/**/*.sol\" && prettier --check \"contracts/**/*.sol\" \"test/**/*.js\" \"scripts/**/*.js\"",
+    "format": "prettier --write \"contracts/**/*.sol\" \"test/**/*.js\" \"scripts/**/*.js\""
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.19",
+    "prettier": "^3.5.3",
+    "prettier-plugin-solidity": "^1.4.3",
+    "solhint": "^5.0.5"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.2.0"
+  }
+}

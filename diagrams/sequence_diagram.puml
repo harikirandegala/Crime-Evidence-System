@@ -1,0 +1,43 @@
+@startuml sequence_diagram
+skinparam shadowing false
+
+actor "Police Officer" as Police
+actor "Forensic Lab" as Forensic
+actor "Court / Judge" as Court
+participant "React Web App" as UI
+participant "Flask REST API" as API
+participant "StorageProvider\n(AES-256-GCM)" as Storage
+participant "EvidenceRegistry.sol\n(Hardhat / Besu)" as Chain
+database "PostgreSQL / SQLite" as DB
+
+Police -> UI : Upload file + metadata
+UI -> API : POST /api/v1/evidence (JWT + Idempotency-Key)
+API -> API : Validate magic bytes & stream SHA-256
+API -> API : Encrypt bytes (AES-256-GCM, 96-bit nonce)
+API -> Storage : save(storageId, ciphertext)
+API -> Chain : registerEvidence(id, sha256, storageId, metaHash)
+alt Chain write fails
+  API -> Storage : delete(storageId) [rollback]
+  API --> UI : 502 CHAIN_WRITE_FAILED
+else Chain confirmed
+  API -> DB : Insert Evidence + CustodyEvent + AccessLog
+  API --> UI : 201 Created (sha256, txHash, blockNumber)
+end
+
+Police -> API : POST /evidence/{id}/transfer (to Forensic)
+API -> Chain : requestTransfer(id, forensicAddr)
+API -> DB : Update InTransit + CustodyEvent
+
+Forensic -> API : POST /evidence/{id}/transfer/accept
+API -> Chain : acceptTransfer(id)
+Forensic -> API : POST /evidence/{id}/analysis/start & complete (+ report_file)
+API -> Chain : markUnderAnalysis / completeAnalysis
+
+Court -> API : POST /evidence/{id}/verify
+API -> Chain : getEvidence(id) [on-chain sha256]
+API -> Storage : load(storageId)
+API -> API : Check ciphertext SHA-256 + decrypt & check plaintext SHA-256
+API -> Chain : verifyHash(id, candidateHash)
+API -> DB : Insert VerificationLog + CustodyEvent
+API --> Court : INTACT / TAMPERED + txHash
+@enduml

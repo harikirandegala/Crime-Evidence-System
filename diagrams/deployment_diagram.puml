@@ -1,0 +1,31 @@
+@startuml deployment_diagram
+skinparam shadowing false
+
+node "Client Device" {
+  artifact "React + Vite SPA\n(HTTPS / Port 5173)" as WebApp
+}
+
+node "Application Server" {
+  component "REST API (Flask)\nAuth, SHA-256, AES-256-GCM,\nRBAC, Reports, OpenAPI" as FlaskAPI
+}
+
+node "Data & Off-Chain Storage" {
+  database "PostgreSQL / SQLite\n(Index & Audit Logs)" as DB
+  folder "Encrypted Storage\n(LocalEncryptedStorage / IPFS Kubo)" as Storage
+}
+
+node "Permissioned EVM Blockchain (Hardhat / Hyperledger Besu)" {
+  node "Police Peer Signer" as PeerPolice
+  node "Forensic Lab Peer Signer" as PeerForensic
+  node "Court Peer Signer" as PeerCourt
+  artifact "EvidenceRegistry.sol" as Contract
+}
+
+WebApp --> FlaskAPI : HTTPS REST (/api/v1) + JWT
+FlaskAPI --> DB : SQLAlchemy (TLS/TCP)
+FlaskAPI --> Storage : AES-256-GCM Blobs
+FlaskAPI --> Contract : JSON-RPC (web3.py)
+Contract ..> PeerPolice : Signed Tx
+Contract ..> PeerForensic : Signed Tx
+Contract ..> PeerCourt : Signed Tx
+@enduml

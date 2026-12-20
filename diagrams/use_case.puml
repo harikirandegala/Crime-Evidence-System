@@ -1,0 +1,48 @@
+@startuml use_case
+left to right direction
+skinparam shadowing false
+
+actor "Police Officer" as Police
+actor "Investigation Officer" as Investigator
+actor "Forensic Lab" as Forensic
+actor "Court / Judge" as Court
+actor "Admin" as Admin
+
+Investigator --|> Police
+
+rectangle "Blockchain Crime Evidence Management System" {
+  usecase "Register Evidence" as UC_Register
+  usecase "Generate SHA-256 Hash" as UC_Hash
+  usecase "Encrypt & Store Off-Chain" as UC_Encrypt
+  usecase "Transfer Custody" as UC_Transfer
+  usecase "Analyse Evidence" as UC_Analyse
+  usecase "Verify Integrity" as UC_Verify
+  usecase "Mark Presented" as UC_Present
+  usecase "Export Reports (PDF/CSV)" as UC_Reports
+  usecase "View Access & Audit Logs" as UC_Audit
+  usecase "Manage Users" as UC_Users
+  usecase "Archive Evidence" as UC_Archive
+}
+
+Police --> UC_Register
+Police --> UC_Transfer
+Police --> UC_Reports
+
+Investigator --> UC_Audit
+
+Forensic --> UC_Transfer
+Forensic --> UC_Analyse
+Forensic --> UC_Verify
+Forensic --> UC_Reports
+
+Court --> UC_Verify
+Court --> UC_Present
+Court --> UC_Reports
+
+Admin --> UC_Users
+Admin --> UC_Audit
+Admin --> UC_Archive
+
+UC_Register ..> UC_Hash : <<include>>
+UC_Register ..> UC_Encrypt : <<include>>
+@enduml

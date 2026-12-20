@@ -1,0 +1,37 @@
+@startuml activity_diagram
+skinparam shadowing false
+
+start
+:Authenticated User Submits Evidence Request;
+if (Role is Police or Investigator?) then (yes)
+  :Validate Extension & File Magic Bytes;
+  :Compute Streaming SHA-256 (Plaintext);
+  :Encrypt with AES-256-GCM (96-bit Nonce + AAD);
+  :Compute Ciphertext SHA-256 & Save Off-Chain;
+  :Submit registerEvidence() Tx to Smart Contract;
+  if (On-Chain Tx Succeeded?) then (yes)
+    :Commit DB Cache + CustodyEvent + AccessLog;
+    :Return SHA-256 & Tx Receipt;
+  else (no)
+    :Delete Off-Chain Blob & Rollback DB;
+    :Return 502 CHAIN_WRITE_FAILED;
+  endif
+else (no)
+  :Return 403 FORBIDDEN;
+endif
+
+:Custody Transfer & Forensic Analysis Workflow;
+:Court or Forensic Triggers Verification;
+:Load Off-Chain Blob & Recompute Ciphertext SHA-256;
+if (Ciphertext Matches & AES-GCM Decrypts?) then (yes)
+  :Compute Plaintext SHA-256;
+  if (Matches On-Chain sha256Hash?) then (yes)
+    :Anchor Verified Intact On-Chain;
+  else (no)
+    :Anchor Tampered (Terminal) On-Chain;
+  endif
+else (no)
+  :Anchor Tampered (Terminal) On-Chain;
+endif
+stop
+@enduml

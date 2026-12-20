@@ -1,0 +1,25 @@
+@startuml state_chart
+skinparam shadowing false
+
+[*] --> Collected : Physical/Digital Seizure
+Collected --> Registered : registerEvidence()
+Registered --> InCustody : Assigned to Registering Officer
+
+InCustody --> InTransit : requestTransfer()
+InTransit --> InCustody : acceptTransfer() / rejectTransfer()
+
+InCustody --> UnderAnalysis : markUnderAnalysis() [Forensic]
+UnderAnalysis --> InCustody : completeAnalysis() [Forensic]
+
+InCustody --> Verified : verifyHash() == true [Forensic/Court]
+Verified --> InTransit : requestTransfer()
+Verified --> Presented : markPresented() [Court]
+Presented --> Archived : archive() [Admin]
+
+InCustody --> Tampered : verifyHash() == false
+Verified --> Tampered : verifyHash() == false
+Presented --> Tampered : verifyHash() == false
+
+Archived --> [*]
+Tampered --> [*]
+@enduml

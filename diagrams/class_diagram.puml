@@ -1,0 +1,86 @@
+@startuml class_diagram
+skinparam shadowing false
+hide empty members
+
+class EvidenceRegistry <<Solidity Contract>> {
+  +POLICE_ROLE : bytes32
+  +INVESTIGATOR_ROLE : bytes32
+  +FORENSIC_ROLE : bytes32
+  +COURT_ROLE : bytes32
+  +registerEvidence(...)
+  +requestTransfer(...)
+  +acceptTransfer(...)
+  +rejectTransfer(...)
+  +markUnderAnalysis(...)
+  +completeAnalysis(...)
+  +verifyHash(...) : bool
+  +markPresented(...)
+  +archive(...)
+  +getEvidence(id) : Evidence
+  +getCustodyHistory(id) : CustodyRecord[]
+}
+
+class Evidence <<On-Chain Struct & DB Table>> {
+  +evidenceId : string
+  +sha256Hash : bytes32
+  +ciphertextSha256 : string
+  +storageId : string
+  +metadataURI : string
+  +metadataHash : bytes32
+  +currentCustodian : address
+  +pendingCustodian : address
+  +status : EvidenceStatus
+  +createdAt : uint256
+}
+
+class CustodyRecord <<On-Chain Struct & DB Table>> {
+  +fromUser : address
+  +toUser : address
+  +timestamp : uint256
+  +action : string
+  +note : string
+}
+
+class User <<DB Table>> {
+  +id : uuid
+  +username : string
+  +role : UserRole
+  +walletAddress : string
+  +isActive : bool
+}
+
+class ForensicReport <<DB Table>> {
+  +id : uuid
+  +evidenceId : string
+  +plaintextSha256 : string
+  +storageId : string
+  +summary : string
+}
+
+class VerificationLog <<DB Table>> {
+  +id : uuid
+  +evidenceId : string
+  +ciphertextIntact : bool
+  +plaintextIntact : bool
+  +overallResult : string
+  +txHash : string
+}
+
+interface StorageProvider {
+  +save(storageId, encryptedBytes) : string
+  +load(storageId) : bytes
+  +delete(storageId) : void
+  +healthCheck() : (bool, string)
+}
+
+class LocalEncryptedStorage
+class IPFSStorage
+
+EvidenceRegistry "1" *-- "many" Evidence
+Evidence "1" *-- "many" CustodyRecord
+Evidence "1" o-- "0..*" ForensicReport
+Evidence "1" o-- "0..*" VerificationLog
+User "1" -- "0..*" Evidence : holds custody
+StorageProvider <|.. LocalEncryptedStorage
+StorageProvider <|.. IPFSStorage
+@enduml
