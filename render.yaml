@@ -1,0 +1,88 @@
+# Render Blueprint for Blockchain-Based Crime Evidence Management System
+# Deploy via Render Dashboard -> Blueprints -> New Blueprint Instance
+# Note: Free-tier Render web services spin down after 15 minutes of inactivity and use
+# ephemeral local storage. For persistent files, attach a paid disk or set STORAGE_PROVIDER=ipfs.
+
+databases:
+  - name: crime-evidence-db
+    plan: free
+    databaseName: evidence_db
+    user: evidence
+
+services:
+  - type: web
+    name: crime-evidence-chain
+    runtime: docker
+    plan: free
+    dockerfilePath: ./contracts/Dockerfile
+    dockerContext: ./contracts
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+  - type: web
+    name: crime-evidence-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: AUTO_SEED
+        value: "true"
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: LOCAL_STORAGE_PATH
+        value: /tmp/evidence_storage
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: AES_MASTER_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: crime-evidence-db
+          property: connectionString
+      - key: CHAIN_RPC_HOST
+        fromService:
+          type: web
+          name: crime-evidence-chain
+          property: host
+      - key: CHAIN_ID
+        value: "31337"
+      - key: EVIDENCE_CONTRACT_ADDRESS
+        value: "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+      # Local/demo Hardhat test accounts matching EvidenceRegistry roles on crime-evidence-chain
+      - key: ADMIN_PRIVATE_KEY
+        value: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+      - key: POLICE_PRIVATE_KEY
+        value: "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"
+      - key: FORENSIC_PRIVATE_KEY
+        value: "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a"
+      - key: COURT_PRIVATE_KEY
+        value: "0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6"
+      - key: INVESTIGATOR_PRIVATE_KEY
+        value: "0x47e179ec197488593b187f80a00eb0da91f1b9d0b13f8733639f19c30a34926a"
+
+  - type: web
+    name: crime-evidence-ui
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_HOST
+        fromService:
+          type: web
+          name: crime-evidence-api
+          property: host
+      - key: VITE_DEMO_MODE
+        value: "true"

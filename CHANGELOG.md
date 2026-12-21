@@ -8,6 +8,11 @@ Related files: [docs/TASKS.md](./docs/TASKS.md), [README.md](./README.md)
 
 ## [Unreleased]
 
+### Added — Render Blueprint & Cloud Compatibility
+- Added `render.yaml` Blueprint provisioning PostgreSQL (`crime-evidence-db`), Hardhat node (`crime-evidence-chain`), Flask/Gunicorn API (`crime-evidence-api`), and Static React UI (`crime-evidence-ui`).
+- Updated `contracts/hardhat.config.js`, `contracts/Dockerfile`, and `backend/Dockerfile` to bind dynamically to `$PORT`, and added automatic `postgres://` → `postgresql+psycopg://` rewriting and `CHAIN_RPC_HOST` / `VITE_API_HOST` resolution.
+- Extracted idempotent seeding into `backend/app/seed_data.py` with optional `AUTO_SEED=true` startup support for shell-less free PaaS deployments, and updated `parse_master_key` to accept PaaS-generated 256-bit secrets.
+
 ### Added — Live Server Production Docker Setup
 - Updated `frontend/nginx.conf` to reverse-proxy `/api/` and `/docs` to `backend:5000` with `client_max_body_size 110M`, and switched Docker frontend builds to relative `VITE_API_BASE_URL=/api/v1` so the UI works from any live server IP or domain.
 - Switched `backend/Dockerfile` to Gunicorn (`gunicorn -w 1 --threads 4`) with `ProxyFix` middleware (`backend/app/__init__.py`) and environment-driven `DEMO_MODE` in `ProductionConfig`.

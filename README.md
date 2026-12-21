@@ -65,6 +65,7 @@ All configuration is read from `.env` (see [.env.example](./.env.example)).
 | `JWT_ACCESS_TOKEN_EXPIRES_SECONDS` | Access token TTL in seconds | `900` |
 | `JWT_REFRESH_TOKEN_EXPIRES_SECONDS` | Refresh token TTL in seconds | `604800` |
 | `DEMO_MODE` | Enables demo seed helpers & Tamper Demo UI (`true`/`false`) | `true` |
+| `AUTO_SEED` | Auto-seeds demo accounts when DB is empty & `DEMO_MODE=true` | `false` |
 | `CORS_ORIGINS` | Comma-separated allowed frontend origins | `http://localhost:5173,http://127.0.0.1:5173` |
 | `LOG_LEVEL` | Application log level | `INFO` |
 | `MAX_UPLOAD_MB` | Maximum evidence upload size in MiB | `100` |
@@ -88,6 +89,7 @@ All configuration is read from `.env` (see [.env.example](./.env.example)).
 | `INVESTIGATOR_PRIVATE_KEY` | Investigation Officer signer key (local demo only) | Hardhat account #4 |
 | `VITE_API_BASE_URL` | Frontend API base URL (local Vite dev) | `http://127.0.0.1:5000/api/v1` |
 | `DOCKER_VITE_API_BASE_URL` | Frontend API base URL inside Docker Nginx proxy | `/api/v1` |
+| `VITE_API_HOST` | Render backend hostname (`https://<host>/api/v1` fallback) | Unset locally |
 | `VITE_DEMO_MODE` | Enables Tamper Demo route in UI (`true`/`false`) | `true` |
 | `SITE_ADDRESS` | Caddy live server address (domain for auto-HTTPS or `:80`) | `:80` |
 

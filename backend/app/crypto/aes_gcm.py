@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 
 from cryptography.exceptions import InvalidTag
@@ -16,15 +17,17 @@ class EncryptionError(Exception):
 
 
 def parse_master_key(master_key_hex: str) -> bytes:
-    """Decode and validate a 256-bit (32-byte) hex master key."""
+    """Decode a 256-bit key from 64-char hex or derive 32 bytes from a >=32-char secret."""
     cleaned = (master_key_hex or "").strip().removeprefix("0x")
-    try:
-        key = bytes.fromhex(cleaned)
-    except ValueError as exc:
-        raise EncryptionError("AES_MASTER_KEY must be valid hexadecimal.") from exc
-    if len(key) != 32:
-        raise EncryptionError("AES_MASTER_KEY must be exactly 32 bytes (64 hex chars).")
-    return key
+    if len(cleaned) == 64:
+        try:
+            return bytes.fromhex(cleaned)
+        except ValueError:
+            pass
+    if len(cleaned) >= 32 and len(cleaned) != 64:
+        # Supports PaaS-generated base64/alphanumeric 256-bit secrets (e.g., Render generateValue)
+        return hashlib.sha256(cleaned.encode("utf-8")).digest()
+    raise EncryptionError("AES_MASTER_KEY must be 64 hex chars or a secret of at least 32 chars.")
 
 
 def encrypt_bytes(plaintext: bytes, master_key_hex: str, evidence_id: str) -> bytes:

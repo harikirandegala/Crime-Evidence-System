@@ -11,7 +11,10 @@ import type {
   VerificationResult,
 } from '../types';
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const _viteHost = import.meta.env.VITE_API_HOST;
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (_viteHost ? `https://${_viteHost}/api/v1` : '/api/v1');
 
 export class ApiClientError extends Error {
   status: number;

@@ -30,7 +30,34 @@ def _resolve_db_url(raw_url: str | None) -> str:
     if raw_url.startswith("sqlite:///./"):
         rel = raw_url.removeprefix("sqlite:///./")
         return f"sqlite:///{(ROOT_DIR / rel).as_posix()}"
+    if raw_url.startswith("postgres://"):
+        return "postgresql+psycopg://" + raw_url.removeprefix("postgres://")
+    if raw_url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + raw_url.removeprefix("postgresql://")
     return raw_url
+
+
+def _resolve_cors_origins() -> list[str]:
+    origins = _parse_csv(
+        os.getenv("CORS_ORIGINS"),
+        ["http://localhost:5173", "http://127.0.0.1:5173"],
+    )
+    frontend_host = (os.getenv("FRONTEND_HOST") or "").strip()
+    if frontend_host:
+        https_origin = f"https://{frontend_host}"
+        if https_origin not in origins:
+            origins.append(https_origin)
+    return origins
+
+
+def _resolve_chain_rpc_url() -> str:
+    explicit = (os.getenv("CHAIN_RPC_URL") or "").strip()
+    if explicit:
+        return explicit
+    chain_host = (os.getenv("CHAIN_RPC_HOST") or "").strip()
+    if chain_host:
+        return f"https://{chain_host}"
+    return "http://127.0.0.1:8545"
 
 
 def _resolve_storage_path(raw_path: str | None) -> str:
@@ -56,10 +83,8 @@ class BaseConfig:
     JWT_TOKEN_LOCATION = ["headers"]
 
     DEMO_MODE: bool = _parse_bool(os.getenv("DEMO_MODE"), default=True)
-    CORS_ORIGINS: list[str] = _parse_csv(
-        os.getenv("CORS_ORIGINS"),
-        ["http://localhost:5173", "http://127.0.0.1:5173"],
-    )
+    AUTO_SEED: bool = _parse_bool(os.getenv("AUTO_SEED"), default=False)
+    CORS_ORIGINS: list[str] = _resolve_cors_origins()
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
 
     MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "100"))
@@ -100,7 +125,7 @@ class BaseConfig:
     LOCAL_STORAGE_PATH: str = _resolve_storage_path(os.getenv("LOCAL_STORAGE_PATH"))
     IPFS_API_URL: str = os.getenv("IPFS_API_URL", "http://127.0.0.1:5001")
 
-    CHAIN_RPC_URL: str = os.getenv("CHAIN_RPC_URL", "http://127.0.0.1:8545")
+    CHAIN_RPC_URL: str = _resolve_chain_rpc_url()
     CHAIN_ID: int = int(os.getenv("CHAIN_ID", "31337"))
     EVIDENCE_CONTRACT_ADDRESS: str = os.getenv("EVIDENCE_CONTRACT_ADDRESS", "")
     DEPLOYER_PRIVATE_KEY: str = os.getenv("DEPLOYER_PRIVATE_KEY", "")

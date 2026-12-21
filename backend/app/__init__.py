@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 from flask import Flask, g, jsonify
@@ -48,9 +49,12 @@ def create_app(config_name: str | None = None, overrides: dict[str, Any] | None 
         Base.metadata.create_all(bind=engine)
 
     # Extensions
+    cors_origins: list[str | re.Pattern[str]] = list(app.config["CORS_ORIGINS"])
+    if os.getenv("RENDER") == "true":
+        cors_origins.append(re.compile(r"^https://crime-evidence-ui(-[a-z0-9]+)?\.onrender\.com$"))
     CORS(
         app,
-        resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}},
+        resources={r"/api/*": {"origins": cors_origins}},
         supports_credentials=False,
     )
     jwt.init_app(app)

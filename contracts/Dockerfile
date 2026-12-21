@@ -9,4 +9,4 @@ COPY scripts ./scripts
 RUN npx hardhat compile
 
 EXPOSE 8545
-CMD ["sh", "-c", "npx hardhat node --hostname 0.0.0.0 --port 8545 & NODE_PID=$!; sleep 3; npx hardhat run scripts/deploy.js --network localhost; wait $NODE_PID"]
+CMD ["sh", "-c", "RPC_PORT=${PORT:-8545}; npx hardhat node --hostname 0.0.0.0 --port $RPC_PORT & NODE_PID=$!; sleep 4; npx hardhat run scripts/deploy.js --network localhost; wait $NODE_PID"]
