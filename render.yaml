@@ -48,11 +48,11 @@ services:
         fromDatabase:
           name: crime-evidence-db
           property: connectionString
-      - key: CHAIN_RPC_HOST
+      - key: CHAIN_RPC_HOSTPORT
         fromService:
           type: web
           name: crime-evidence-chain
-          property: host
+          property: hostport
       - key: CHAIN_ID
         value: "31337"
       - key: EVIDENCE_CONTRACT_ADDRESS
@@ -79,10 +79,10 @@ services:
         source: /*
         destination: /index.html
     envVars:
-      - key: VITE_API_HOST
+      - key: VITE_API_ORIGIN
         fromService:
           type: web
           name: crime-evidence-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
       - key: VITE_DEMO_MODE
         value: "true"

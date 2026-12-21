@@ -8,7 +8,7 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from app.config import BaseConfig
+from app.config import _resolve_db_url
 from app.extensions import Base
 from app.models import (  # noqa: F401
     AccessLog,
@@ -28,7 +28,7 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-db_url = os.getenv("DATABASE_URL") or BaseConfig.DATABASE_URL
+db_url = _resolve_db_url(os.getenv("DATABASE_URL"))
 if db_url:
     config.set_main_option("sqlalchemy.url", db_url)
 
