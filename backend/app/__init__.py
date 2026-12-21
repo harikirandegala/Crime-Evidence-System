@@ -103,4 +103,21 @@ def create_app(config_name: str | None = None, overrides: dict[str, Any] | None 
     app.register_blueprint(demo_bp)
 
     init_swagger(app)
+
+    @app.get("/")
+    def index():
+        """Root API discovery endpoint."""
+        return (
+            jsonify(
+                {
+                    "service": "Blockchain Crime Evidence Management API",
+                    "version": __version__,
+                    "health": "/api/v1/health",
+                    "docs": "/docs",
+                    "api_base": "/api/v1",
+                }
+            ),
+            200,
+        )
+
     return app
