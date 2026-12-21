@@ -129,7 +129,7 @@ The repository includes [render.yaml](../render.yaml) which provisions:
 ### Steps on Render Dashboard
 1. Sign in to [Render](https://dashboard.render.com) → **New +** → **Blueprint**.
 2. Connect your GitHub repository (`Crime-Evidence-System`) on branch `main`.
-3. Render automatically reads `render.yaml`, generates `SECRET_KEY`, `JWT_SECRET_KEY`, and `AES_MASTER_KEY`, links `DATABASE_URL` and `CHAIN_RPC_HOST`, and deploys all 4 resources.
+3. Render automatically reads `render.yaml`, generates `SECRET_KEY`, `JWT_SECRET_KEY`, and `AES_MASTER_KEY`, links `DATABASE_URL` and `CHAIN_RPC_ORIGIN`, and deploys all 4 resources.
 4. Wait for `crime-evidence-chain` and `crime-evidence-api` to turn **Live**, then open `https://crime-evidence-ui.onrender.com` (check `https://crime-evidence-api.onrender.com/api/v1/health`).
 
 > **Render Free Tier Note**: Free web services spin down after 15 minutes of inactivity. Because Hardhat runs in memory and free containers use ephemeral `/tmp/evidence_storage`, a cold restart resets the local chain state while PostgreSQL persists. For a live demo after inactivity, wake the services and register fresh evidence during the walkthrough (or upgrade to persistent disks / external Hyperledger Besu RPC).

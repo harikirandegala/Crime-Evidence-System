@@ -543,17 +543,21 @@ def auto_seed_if_enabled(app: Flask) -> None:
 
     with session_scope(app) as db:
         has_users = db.scalar(select(User.id).limit(1)) is not None
-    if has_users:
+        has_evidence = db.scalar(select(Evidence.id).limit(1)) is not None
+    if has_users and has_evidence:
         return
 
     chain: BlockchainClient = app.extensions["blockchain_client"]
     chain_ready = False
-    for _ in range(10):
+    for _ in range(12):
         ok, _ = chain.health_check()
         if ok:
             chain_ready = True
             break
         time.sleep(2)
+
+    if has_users and not chain_ready:
+        return
 
     try:
         msg = seed_demo_data(app, skip_evidence=not chain_ready)

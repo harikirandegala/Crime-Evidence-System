@@ -54,6 +54,9 @@ def _resolve_chain_rpc_url() -> str:
     explicit = (os.getenv("CHAIN_RPC_URL") or "").strip()
     if explicit:
         return explicit
+    chain_origin = (os.getenv("CHAIN_RPC_ORIGIN") or "").strip()
+    if chain_origin:
+        return chain_origin.rstrip("/")
     chain_hostport = (os.getenv("CHAIN_RPC_HOSTPORT") or "").strip()
     if chain_hostport:
         return f"http://{chain_hostport}"

@@ -88,7 +88,7 @@ class BlockchainClient:
         self.rpc_url = rpc_url
         self.chain_id = chain_id
         self.contract_address = contract_address
-        self.w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 15}))
+        self.w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 30}))
         self.abi = json.loads(abi_path.read_text(encoding="utf-8"))
         self.signers_by_role: dict[str, Any] = {}
         self.signers_by_address: dict[str, Any] = {}
