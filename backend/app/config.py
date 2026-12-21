@@ -130,7 +130,7 @@ class ProductionConfig(BaseConfig):
     """Hardened production configuration."""
 
     DEBUG: bool = False
-    DEMO_MODE: bool = False
+    DEMO_MODE: bool = _parse_bool(os.getenv("DEMO_MODE"), default=False)
 
 
 CONFIG_MAP: dict[str, type[BaseConfig]] = {

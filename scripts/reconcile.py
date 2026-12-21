@@ -8,8 +8,9 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 BACKEND_DIR = ROOT_DIR / "backend"
-if str(BACKEND_DIR) not in sys.path:
-    sys.path.insert(0, str(BACKEND_DIR))
+IMPORT_ROOT = BACKEND_DIR if BACKEND_DIR.is_dir() else ROOT_DIR
+if str(IMPORT_ROOT) not in sys.path:
+    sys.path.insert(0, str(IMPORT_ROOT))
 
 from sqlalchemy import select  # noqa: E402
 

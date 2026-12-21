@@ -7,6 +7,12 @@ export default defineConfig({
   server: {
     port: 5173,
     host: '127.0.0.1',
+    proxy: {
+      '/api': 'http://127.0.0.1:5000',
+      '/docs': 'http://127.0.0.1:5000',
+      '/apispec.json': 'http://127.0.0.1:5000',
+      '/flasgger_static': 'http://127.0.0.1:5000',
+    },
   },
   test: {
     globals: true,

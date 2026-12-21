@@ -7,6 +7,7 @@ from typing import Any
 
 from flask import Flask, g, jsonify
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.blockchain.client import BlockchainClient
 from app.blueprints.audit import audit_bp
@@ -28,6 +29,7 @@ __version__ = "0.4.0"
 def create_app(config_name: str | None = None, overrides: dict[str, Any] | None = None) -> Flask:
     """Create and configure the Flask application instance."""
     app = Flask(__name__)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)  # type: ignore[method-assign]
     env = (config_name or os.getenv("FLASK_ENV", "development")).lower()
     cfg_cls = CONFIG_MAP.get(env, CONFIG_MAP["development"])
     app.config.from_object(cfg_cls)

@@ -1,0 +1,48 @@
+# Production Live-Server Compose Overlay
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Keeps PostgreSQL (5432), Hardhat RPC (8545), and Flask (5000) private inside
+# the Docker network, exposing only Caddy on ports 80/443 -> frontend Nginx (/api -> backend).
+
+services:
+  db:
+    ports: !reset []
+    restart: unless-stopped
+
+  node:
+    ports: !reset []
+    restart: unless-stopped
+
+  backend:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      FLASK_ENV: production
+      DEMO_MODE: ${DEMO_MODE:-false}
+
+  frontend:
+    ports: !reset []
+    restart: unless-stopped
+    build:
+      args:
+        VITE_API_BASE_URL: /api/v1
+        VITE_DEMO_MODE: ${VITE_DEMO_MODE:-false}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -8,6 +8,11 @@ Related files: [docs/TASKS.md](./docs/TASKS.md), [README.md](./README.md)
 
 ## [Unreleased]
 
+### Added — Live Server Production Docker Setup
+- Updated `frontend/nginx.conf` to reverse-proxy `/api/` and `/docs` to `backend:5000` with `client_max_body_size 110M`, and switched Docker frontend builds to relative `VITE_API_BASE_URL=/api/v1` so the UI works from any live server IP or domain.
+- Switched `backend/Dockerfile` to Gunicorn (`gunicorn -w 1 --threads 4`) with `ProxyFix` middleware (`backend/app/__init__.py`) and environment-driven `DEMO_MODE` in `ProductionConfig`.
+- Added `docker-compose.prod.yml` + `Caddyfile` (hiding DB/RPC ports from public internet and adding automatic HTTPS) and documented cloud VPS deployment in `docs/DEPLOYMENT.md`.
+
 ### Added — Phase 8: Container Packaging, UML Diagrams, Hardening & Viva Documentation
 - Added `docker-compose.yml` (`db`, `node`, `backend`, `frontend`, optional `ipfs` profile), service Dockerfiles, and `frontend/nginx.conf`; validated with `docker compose config --quiet`.
 - Created all 6 PlantUML sources (`diagrams/*.puml`) synced to the implemented codebase and exported `.svg` and `.png` images via `scripts/render_diagrams.py`.

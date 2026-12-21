@@ -83,3 +83,37 @@ docker compose --profile ipfs up --build
 ```
 
 > **Verification Note**: Confirmed live with `docker compose up --build` (`db-1` PostgreSQL 16 healthy, `node-1` Hardhat healthy with `EvidenceRegistry` deployed at `0x5FbDB2315678afecb367f032d93F642f64180aa3`, `backend-1` Alembic `9abeae399108` migrated & Flask `/api/v1/health` returning `"status": "ok"`, `frontend-1` Nginx serving port `5173`).
+
+## 4. Deploying to a Live Cloud / VPS Server (Ubuntu + Docker Compose)
+
+For any Linux VPS (AWS EC2, DigitalOcean Droplet, Azure VM, GCP Compute Engine, etc.), use the production overlay [docker-compose.prod.yml](../docker-compose.prod.yml) and [Caddyfile](../Caddyfile). It runs Flask behind **Gunicorn**, proxies `/api/` and `/docs` through Nginx (`VITE_API_BASE_URL=/api/v1` — no hardcoded `127.0.0.1`), hides `db` (`5432`) and `node` (`8545`) off the public internet, and terminates TLS automatically via Caddy.
+
+1. **Provision Server & Open Firewall**
+   - Ubuntu 24.04 LTS (2+ vCPU, 4 GB RAM minimum), Docker + Docker Compose v2 installed.
+   - Open inbound ports `22` (SSH), `80` (HTTP), and `443` (HTTPS). Keep `5432`, `8545`, and `5000` closed externally.
+
+2. **Clone & Generate Production Secrets**
+   ```bash
+   git clone https://github.com/harikirandegala/Crime-Evidence-System.git
+   cd Crime-Evidence-System
+   cp .env.example .env
+   python3 scripts/keygen.py --write-env
+   ```
+
+3. **Configure Live Domain & Mode in `.env`**
+   - Set `FLASK_ENV=production`, `DEMO_MODE=false` (or `true` only if demonstrating Tamper Demo), `VITE_DEMO_MODE=false`.
+   - Set `SITE_ADDRESS=evidence.yourdomain.com` (Caddy provisions Let's Encrypt HTTPS automatically) or `:80` if using a raw IP.
+   - Set `CORS_ORIGINS=https://evidence.yourdomain.com` (or `http://YOUR_SERVER_IP`).
+   - Set strong `POSTGRES_PASSWORD` and update `DOCKER_DATABASE_URL` accordingly.
+
+4. **Start the Production Stack & Initialize Database**
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   # Optional (only if you want demo accounts/sample items on a demo server):
+   docker compose exec backend python /app/scripts/seed.py --users-only
+   ```
+
+5. **Verify Live Health**
+   ```bash
+   curl -fsS https://evidence.yourdomain.com/api/v1/health
+   ```
